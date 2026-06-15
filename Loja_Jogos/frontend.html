@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="frontend.css">
+    <title>Loja de Jogos - Frontend</title>
+</head>
+<body>
+    <main>
+        <h1>Loja de Jogos</h1>
+
+        <section class="panel">
+            <h2>Jogos</h2>
+            <button onclick="loadJogos()">Listar jogos</button>
+            <button onclick="loadCategoriasGlobais()">Atualizar dados</button>
+            <table id="jogos-table"><thead><tr><th>ID</th><th>Nome</th><th>Preço</th><th>Data</th><th>Plataforma</th></tr></thead><tbody></tbody></table>
+            <div>
+                <input id="jogo-get-id" type="number" placeholder="ID do jogo"><button onclick="getJogoById()">Obter</button>
+            </div>
+            <div>
+                <input id="jogo-categorias-id" type="number" placeholder="ID do jogo"><button onclick="getCategoriasDoJogo()">Categorias</button>
+            </div>
+            <div>
+                <input id="jogo-nome" type="text" placeholder="Nome">
+                <input id="jogo-preco" type="number" step="0.01" placeholder="Preço">
+                <input id="jogo-data" type="date">
+                <select id="jogo-plataforma"></select>
+                <button onclick="createJogo()">Criar jogo</button>
+            </div>
+            <div>
+                <input id="jogo-update-id" type="number" placeholder="ID">
+                <input id="jogo-update-nome" type="text" placeholder="Nome">
+                <input id="jogo-update-preco" type="number" step="0.01" placeholder="Preço">
+                <input id="jogo-update-data" type="date">
+                <select id="jogo-update-plataforma"></select>
+                <button onclick="updateJogo()">Atualizar</button>
+            </div>
+            <div>
+                <input id="jogo-delete-id" type="number" placeholder="ID para apagar"><button onclick="deleteJogo()">Apagar</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Clientes</h2>
+            <button onclick="loadClientes()">Listar clientes</button>
+            <table id="clientes-table"><thead><tr><th>ID</th><th>Nome</th><th>Email</th></tr></thead><tbody></tbody></table>
+            <div>
+                <input id="cliente-get-id" type="number" placeholder="ID do cliente"><button onclick="getClienteById()">Obter</button>
+            </div>
+            <div>
+                <input id="cliente-nome" type="text" placeholder="Nome">
+                <input id="cliente-email" type="email" placeholder="Email">
+                <button onclick="createCliente()">Criar</button>
+            </div>
+            <div>
+                <input id="cliente-update-id" type="number" placeholder="ID">
+                <input id="cliente-update-nome" type="text" placeholder="Nome">
+                <input id="cliente-update-email" type="email" placeholder="Email">
+                <button onclick="updateCliente()">Atualizar</button>
+            </div>
+            <div>
+                <input id="cliente-delete-id" type="number" placeholder="ID para apagar"><button onclick="deleteCliente()">Apagar</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Categorias</h2>
+            <button onclick="loadCategorias()">Listar categorias</button>
+            <table id="categorias-table"><thead><tr><th>ID</th><th>Nome</th></tr></thead><tbody></tbody></table>
+            <div>
+                <input id="categoria-get-id" type="number" placeholder="ID da categoria"><button onclick="getCategoriaById()">Obter</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Plataformas</h2>
+            <button onclick="loadPlataformas()">Listar plataformas</button>
+            <table id="plataformas-table"><thead><tr><th>ID</th><th>Nome</th></tr></thead><tbody></tbody></table>
+            <div>
+                <input id="plataforma-get-id" type="number" placeholder="ID da plataforma"><button onclick="getPlataformaById()">Obter</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Compras</h2>
+            <button onclick="loadCompras()">Listar compras</button>
+            <table id="compras-table"><thead><tr><th>ID</th><th>Data</th><th>Cliente</th></tr></thead><tbody></tbody></table>
+            <div>
+                <input id="compra-get-id" type="number" placeholder="ID da compra"><button onclick="getCompraById()">Obter</button>
+            </div>
+            <div>
+                <select id="compra-cliente"></select>
+                <select id="compra-jogos" multiple size="4"></select>
+                <button onclick="createCompra()">Criar compra</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Resposta</h2>
+            <pre id="response-output">A resposta aparecerá aqui.</pre>
+        </section>
+    </main>
+
+    <script>
+        const API_ROOT = 'http://localhost:3000/api';
+
+        async function fetchJson(path, options = {}) {
+            try {
+                const response = await fetch(API_ROOT + path, options);
+                const data = await response.json();
+                if (!response.ok) {
+                    showResponse(data, response.status);
+                    return null;
+                }
+                showResponse(data, response.status);
+                return data;
+            } catch (error) {
+                showResponse({ erro: error.message }, 0);
+                return null;
+            }
+        }
+
+        function showResponse(data, status) {
+            const output = document.getElementById('response-output');
+            output.textContent = 'Status: ' + status + '\n' + JSON.stringify(data, null, 2);
+        }
+
+        function fillTable(tableId, rows, columns) {
+            const tbody = document.querySelector(`#${tableId} tbody`);
+            tbody.innerHTML = '';
+            if (!rows || rows.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = columns;
+                td.textContent = 'Nenhum registro encontrado.';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+            rows.forEach(row => {
+                const tr = document.createElement('tr');
+                columns.forEach(col => {
+                    const td = document.createElement('td');
+                    td.textContent = row[col] !== undefined && row[col] !== null ? row[col] : '';
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadJogos() {
+            const jogos = await fetchJson('/jogos');
+            if (jogos) {
+                fillTable('jogos-table', jogos.map(j => ({
+                    id: j.id,
+                    nome: j.nome,
+                    preco: j.preco,
+                    data_lancamento: j.data_lancamento,
+                    plataforma: j.plataforma || ''
+                })), ['id', 'nome', 'preco', 'data_lancamento', 'plataforma']);
+            }
+            await loadJogosOptions();
+        }
+
+        async function getJogoById() {
+            const id = document.getElementById('jogo-get-id').value;
+            const jogo = await fetchJson(`/jogos/${id}`);
+            if (jogo) {
+                fillTable('jogos-table', [{
+                    id: jogo.id,
+                    nome: jogo.nome,
+                    preco: jogo.preco,
+                    data_lancamento: jogo.data_lancamento,
+                    plataforma: jogo.plataforma || ''
+                }], ['id', 'nome', 'preco', 'data_lancamento', 'plataforma']);
+            }
+        }
+
+        async function getCategoriasDoJogo() {
+            const id = document.getElementById('jogo-categorias-id').value;
+            const categorias = await fetchJson(`/jogos/${id}/categorias`);
+            if (categorias) {
+                fillTable('categorias-table', categorias.map(c => ({ id: c.id, nome: c.nome })), ['id', 'nome']);
+            }
+        }
+
+        async function createJogo() {
+            const nome = document.getElementById('jogo-nome').value;
+            const preco = document.getElementById('jogo-preco').value;
+            const data_lancamento = document.getElementById('jogo-data').value;
+            const id_plataforma = document.getElementById('jogo-plataforma').value;
+            const result = await fetchJson('/jogos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, preco, data_lancamento, id_plataforma })
+            });
+            if (result) await loadJogos();
+        }
+
+        async function updateJogo() {
+            const id = document.getElementById('jogo-update-id').value;
+            const nome = document.getElementById('jogo-update-nome').value;
+            const preco = document.getElementById('jogo-update-preco').value;
+            const data_lancamento = document.getElementById('jogo-update-data').value;
+            const id_plataforma = document.getElementById('jogo-update-plataforma').value;
+            await fetchJson(`/jogos/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, preco, data_lancamento, id_plataforma })
+            });
+            await loadJogos();
+        }
+
+        async function deleteJogo() {
+            const id = document.getElementById('jogo-delete-id').value;
+            await fetchJson(`/jogos/${id}`, { method: 'DELETE' });
+            await loadJogos();
+        }
+
+        async function loadClientes() {
+            const clientes = await fetchJson('/clientes');
+            if (clientes) {
+                fillTable('clientes-table', clientes.map(c => ({ id: c.id, nome: c.nome, email: c.email })), ['id', 'nome', 'email']);
+                fillSelect('compra-cliente', clientes, 'id', 'nome');
+            }
+        }
+
+        async function getClienteById() {
+            const id = document.getElementById('cliente-get-id').value;
+            const cliente = await fetchJson(`/clientes/${id}`);
+            if (cliente) {
+                fillTable('clientes-table', [{ id: cliente.id, nome: cliente.nome, email: cliente.email }], ['id', 'nome', 'email']);
+            }
+        }
+
+        async function createCliente() {
+            const nome = document.getElementById('cliente-nome').value;
+            const email = document.getElementById('cliente-email').value;
+            await fetchJson('/clientes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, email })
+            });
+            await loadClientes();
+        }
+
+        async function updateCliente() {
+            const id = document.getElementById('cliente-update-id').value;
+            const nome = document.getElementById('cliente-update-nome').value;
+            const email = document.getElementById('cliente-update-email').value;
+            await fetchJson(`/clientes/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, email })
+            });
+            await loadClientes();
+        }
+
+        async function deleteCliente() {
+            const id = document.getElementById('cliente-delete-id').value;
+            await fetchJson(`/clientes/${id}`, { method: 'DELETE' });
+            await loadClientes();
+        }
+
+        async function loadCategorias() {
+            const categorias = await fetchJson('/categorias');
+            if (categorias) {
+                fillTable('categorias-table', categorias.map(c => ({ id: c.id, nome: c.nome })), ['id', 'nome']);
+                fillSelect('jogo-plataforma', []);
+                fillSelect('jogo-update-plataforma', []);
+                // store categories only for display
+            }
+        }
+
+        async function getCategoriaById() {
+            const id = document.getElementById('categoria-get-id').value;
+            const categoria = await fetchJson(`/categorias/${id}`);
+            if (categoria) {
+                fillTable('categorias-table', [{ id: categoria.id, nome: categoria.nome }], ['id', 'nome']);
+            }
+        }
+
+        async function loadPlataformas() {
+            const plataformas = await fetchJson('/plataformas');
+            if (plataformas) {
+                fillTable('plataformas-table', plataformas.map(p => ({ id: p.id, nome: p.nome })), ['id', 'nome']);
+                fillSelect('jogo-plataforma', plataformas, 'id', 'nome');
+                fillSelect('jogo-update-plataforma', plataformas, 'id', 'nome');
+            }
+        }
+
+        async function getPlataformaById() {
+            const id = document.getElementById('plataforma-get-id').value;
+            const plataforma = await fetchJson(`/plataformas/${id}`);
+            if (plataforma) {
+                fillTable('plataformas-table', [{ id: plataforma.id, nome: plataforma.nome }], ['id', 'nome']);
+            }
+        }
+
+        async function loadCompras() {
+            const compras = await fetchJson('/compras');
+            if (compras) {
+                fillTable('compras-table', compras.map(c => ({ id: c.id, data_compra: c.data_compra, cliente: c.cliente })), ['id', 'data_compra', 'cliente']);
+            }
+        }
+
+        async function getCompraById() {
+            const id = document.getElementById('compra-get-id').value;
+            const compra = await fetchJson(`/compras/${id}`);
+            if (compra) {
+                const jogosText = (compra.jogos || []).map(j => `${j.id} - ${j.nome}`).join(', ');
+                showResponse({ ...compra, jogos: jogosText }, 200);
+            }
+        }
+
+        async function createCompra() {
+            const id_cliente = document.getElementById('compra-cliente').value;
+            const jogosSelect = document.getElementById('compra-jogos');
+            const jogos = Array.from(jogosSelect.selectedOptions).map(option => Number(option.value));
+            await fetchJson('/compras', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_cliente, jogos })
+            });
+            await loadCompras();
+        }
+
+        function fillSelect(selectId, items, valueKey = 'id', labelKey = 'nome') {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            select.innerHTML = '';
+            if (!items || items.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Sem opções disponíveis';
+                select.appendChild(option);
+                return;
+            }
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item[valueKey];
+                option.textContent = item[labelKey];
+                select.appendChild(option);
+            });
+        }
+
+        async function loadJogosOptions() {
+            const jogos = await fetchJson('/jogos');
+            if (jogos) {
+                fillSelect('compra-jogos', jogos, 'id', 'nome');
+            }
+        }
+
+        async function loadCategoriasGlobais() {
+            await Promise.all([loadCategorias(), loadPlataformas(), loadClientes(), loadJogos()]);
+            await loadCompras();
+        }
+
+        window.addEventListener('load', async () => {
+            await Promise.all([loadPlataformas(), loadClientes(), loadJogos(), loadCategorias(), loadCompras()]);
+            await loadJogosOptions();
+        });
+    </script>
+</body>
+</html>

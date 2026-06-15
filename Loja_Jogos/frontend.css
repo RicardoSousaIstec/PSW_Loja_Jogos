@@ -1,0 +1,129 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Courier New', Courier, monospace;
+    background: #111;
+    color: #d6d6d6;
+}
+
+header {
+    padding: 16px;
+}
+
+h1, h2, h3, h4, label {
+    color: #9cdcfe;
+}
+
+main {
+    padding: 16px;
+}
+
+.panel {
+    border: 1px solid #333;
+    padding: 16px;
+    margin-bottom: 16px;
+    background: #141414;
+}
+
+.panel > div {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #222;
+}
+
+.panel > div:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+button {
+    background: #0e639c;
+    color: #fff;
+    border: 1px solid #0e639c;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1177bb;
+}
+
+button.danger {
+    background: #941515;
+    border-color: #941515;
+}
+
+.grid-two {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.grid-two > div {
+    flex: 1 1 320px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+}
+
+th, td {
+    border: 1px solid #333;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background: #1f1f1f;
+}
+
+tbody tr:nth-child(even) {
+    background: #1a1a1a;
+}
+
+form {
+    display: grid;
+    gap: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #333;
+    background: #111;
+    color: #d6d6d6;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 1px solid #0e639c;
+}
+
+#response-output {
+    width: 100%;
+    min-height: 200px;
+    background: #060606;
+    color: #dcdcdc;
+    border: 1px solid #333;
+    padding: 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 720px) {
+    .grid-two {
+        flex-direction: column;
+    }
+}
