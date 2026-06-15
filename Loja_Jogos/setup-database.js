@@ -1,9 +1,11 @@
+// Script de configuração/seed da base de dados
 const mysql = require('mysql2/promise');
 
 async function setupDatabase() {
     let connection;
 
     try {
+        // Abre ligação ao servidor MySQL (sem database selecionada)
         connection = await mysql.createConnection({
             host: 'localhost',
             user: 'root',
@@ -12,12 +14,14 @@ async function setupDatabase() {
 
         console.log('Conexão ao MySQL estabelecida com sucesso!');
 
+        // Cria a base de dados se não existir e passa a usá-la
         await connection.query(
             'CREATE DATABASE IF NOT EXISTS PSW_loja_jogos'
         );
 
         await connection.query('USE PSW_loja_jogos');
 
+        // Cria tabela de plataformas e adiciona valores iniciais se vazia
         await connection.query(`
             CREATE TABLE IF NOT EXISTS plataformas (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -38,6 +42,7 @@ async function setupDatabase() {
             `);
         }
 
+        // Cria tabela de categorias e adiciona valores iniciais se vazia
         await connection.query(`
             CREATE TABLE IF NOT EXISTS categorias (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -65,6 +70,7 @@ async function setupDatabase() {
             `);
         }
 
+        // Cria tabela de clientes e adiciona alguns registros iniciais
         await connection.query(`
             CREATE TABLE IF NOT EXISTS clientes (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -86,6 +92,7 @@ async function setupDatabase() {
             `);
         }
 
+        // Cria tabela de jogos com chaves estrangeiras para categoria e plataforma
         await connection.query(`
             CREATE TABLE IF NOT EXISTS jogos (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -120,6 +127,7 @@ async function setupDatabase() {
             `);
         }
 
+        // Cria tabelas de compras e associação compras_jogos
         await connection.query(`
             CREATE TABLE IF NOT EXISTS compras (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -181,4 +189,5 @@ async function setupDatabase() {
     }
 }
 
+// Executa o script de configuração
 setupDatabase();

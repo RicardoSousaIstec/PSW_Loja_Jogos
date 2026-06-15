@@ -4,8 +4,10 @@ const pool = require("./db");
 const app = express();
 const PORT = 3000;
 
+
 app.use(express.json());
 
+// Rota raiz: mensagem de boas-vindas
 app.get("/", (req, res) => {
     res.json({
         mensagem: "Bem-vindo à API da Loja de Jogos!"
@@ -13,6 +15,8 @@ app.get("/", (req, res) => {
 });
 
 
+// --- Rotas de jogos ---
+// Lista todos os jogos com a plataforma associada
 app.get("/api/jogos", async (req, res) => {
     try {
         const [jogos] = await pool.query(`
@@ -31,6 +35,7 @@ app.get("/api/jogos", async (req, res) => {
     }
 });
 
+// Recupera um jogo pelo ID (inclui a plataforma)
 app.get("/api/jogos/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -64,6 +69,7 @@ app.get("/api/jogos/:id", async (req, res) => {
     }
 });
 
+// Lista categorias associadas a um jogo
 app.get("/api/jogos/:id/categorias", async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -84,6 +90,7 @@ app.get("/api/jogos/:id/categorias", async (req, res) => {
     }
 });
 
+// Cria um novo jogo
 app.post("/api/jogos", async (req, res) => {
     try {
         const {
@@ -133,6 +140,7 @@ app.post("/api/jogos", async (req, res) => {
     }
 });
 
+// Atualiza um jogo que já existe na bd
 app.put("/api/jogos/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -176,6 +184,7 @@ app.put("/api/jogos/:id", async (req, res) => {
     }
 });
 
+// Remove um jogo pelo o ID
 app.delete("/api/jogos/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
@@ -202,6 +211,8 @@ app.delete("/api/jogos/:id", async (req, res) => {
 });
 
 
+// --- Rotas de clientes ---
+// Lista todos os clientes
 app.get("/api/clientes", async (req, res) => {
     try {
         const [clientes] = await pool.query(
@@ -216,6 +227,7 @@ app.get("/api/clientes", async (req, res) => {
     }
 });
 
+// Recupera um cliente pelo o ID
 app.get("/api/clientes/:id", async (req, res) => {
     try {
         const [clientes] = await pool.query(
@@ -237,6 +249,7 @@ app.get("/api/clientes/:id", async (req, res) => {
     }
 });
 
+// Cria um novo cliente
 app.post("/api/clientes", async (req, res) => {
     try {
         const { nome, email } = req.body;
@@ -258,6 +271,7 @@ app.post("/api/clientes", async (req, res) => {
     }
 });
 
+// Atualiza dados de um cliente
 app.put("/api/clientes/:id", async (req, res) => {
     try {
         const { nome, email } = req.body;
@@ -283,6 +297,7 @@ app.put("/api/clientes/:id", async (req, res) => {
     }
 });
 
+// Remove um cliente pelo o ID
 app.delete("/api/clientes/:id", async (req, res) => {
     try {
         const [resultado] = await pool.query(
@@ -306,6 +321,8 @@ app.delete("/api/clientes/:id", async (req, res) => {
     }
 });
 
+// --- Rotas de categorias ---
+// Lista todas as categorias
 app.get("/api/categorias", async (req, res) => {
     try {
         const [categorias] = await pool.query(
@@ -320,6 +337,7 @@ app.get("/api/categorias", async (req, res) => {
     }
 });
 
+// Recupera uma categoria pelo o ID
 app.get("/api/categorias/:id", async (req, res) => {
     try {
         const [categorias] = await pool.query(
@@ -341,6 +359,8 @@ app.get("/api/categorias/:id", async (req, res) => {
     }
 });
 
+// --- Rotas de plataformas ---
+// Lista todas as plataformas
 app.get("/api/plataformas", async (req, res) => {
     try {
         const [plataformas] = await pool.query(
@@ -355,6 +375,7 @@ app.get("/api/plataformas", async (req, res) => {
     }
 });
 
+// Recupera uma plataforma pelo o ID
 app.get("/api/plataformas/:id", async (req, res) => {
     try {
         const [plataformas] = await pool.query(
@@ -377,6 +398,8 @@ app.get("/api/plataformas/:id", async (req, res) => {
 });
 
 
+// --- Rotas de compras ---
+// Lista todas as compras com o nome do cliente
 app.get("/api/compras", async (req, res) => {
     try {
         const [compras] = await pool.query(`
@@ -397,6 +420,7 @@ app.get("/api/compras", async (req, res) => {
     }
 });
 
+// Recupera uma compra pelo ID (incluíndo os jogos comprados)
 app.get("/api/compras/:id", async (req, res) => {
     try {
         const [compras] = await pool.query(`
@@ -435,6 +459,7 @@ app.get("/api/compras/:id", async (req, res) => {
     }
 });
 
+// Cria uma nova compra e associa jogos a ela
 app.post("/api/compras", async (req, res) => {
     try {
         const { id_cliente, jogos } = req.body;
@@ -470,12 +495,14 @@ app.post("/api/compras", async (req, res) => {
     }
 });
 
+// Tratamento padrão para rotas não encontradas
 app.use((req, res) => {
     res.status(404).json({
         erro: "Rota não encontrada"
     });
 });
 
+// Inicia o servidor na porta especificada
 app.listen(PORT, () => {
     console.log(`Servidor a correr em http://localhost:${PORT}`);
 });
