@@ -359,8 +359,74 @@ app.get("/api/categorias/:id", async (req, res) => {
     }
 });
 
-// --- Rotas de plataformas ---
-// Lista todas as plataformas
+app.post("/api/categorias", async (req, res) => {
+    try {
+        const { nome } = req.body;
+
+        const [resultado] = await pool.query(
+            "INSERT INTO categorias (nome) VALUES (?)",
+            [nome]
+        );
+
+        res.status(201).json({
+            id: resultado.insertId,
+            nome
+        });
+    } catch {
+        res.status(500).json({
+            erro: "Erro ao criar categoria"
+        });
+    }
+});
+
+app.put("/api/categorias/:id", async (req, res) => {
+    try {
+        const { nome } = req.body;
+
+        const [resultado] = await pool.query(
+            "UPDATE categorias SET nome = ? WHERE id = ?",
+            [nome, req.params.id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                erro: "Categoria não encontrada"
+            });
+        }
+
+        res.json({
+            mensagem: "Categoria atualizada com sucesso"
+        });
+    } catch {
+        res.status(500).json({
+            erro: "Erro ao atualizar categoria"
+        });
+    }
+});
+
+app.delete("/api/categorias/:id", async (req, res) => {
+    try {
+        const [resultado] = await pool.query(
+            "DELETE FROM categorias WHERE id = ?",
+            [req.params.id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                erro: "Categoria não encontrada"
+            });
+        }
+
+        res.json({
+            mensagem: "Categoria removida com sucesso"
+        });
+    } catch {
+        res.status(500).json({
+            erro: "Erro ao remover categoria"
+        });
+    }
+});
+
 app.get("/api/plataformas", async (req, res) => {
     try {
         const [plataformas] = await pool.query(
@@ -397,6 +463,74 @@ app.get("/api/plataformas/:id", async (req, res) => {
     }
 });
 
+app.post("/api/plataformas", async (req, res) => {
+    try {
+        const { nome } = req.body;
+
+        const [resultado] = await pool.query(
+            "INSERT INTO plataformas (nome) VALUES (?)",
+            [nome]
+        );
+
+        res.status(201).json({
+            id: resultado.insertId,
+            nome
+        });
+    } catch {
+        res.status(500).json({
+            erro: "Erro ao criar plataforma"
+        });
+    }
+});
+
+app.put("/api/plataformas/:id", async (req, res) => {
+    try {
+        const { nome } = req.body;
+
+        const [resultado] = await pool.query(
+            "UPDATE plataformas SET nome = ? WHERE id = ?",
+            [nome, req.params.id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                erro: "Plataforma não encontrada"
+            });
+        }
+
+        res.json({
+            mensagem: "Plataforma atualizada com sucesso"
+        });
+    } catch {
+        res.status(500).json({
+            erro: "Erro ao atualizar plataforma"
+        });
+    }
+});
+
+app.delete("/api/plataformas/:id", async (req, res) => {
+    try {
+        const [resultado] = await pool.query(
+            "DELETE FROM plataformas WHERE id = ?",
+            [req.params.id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                erro: "Plataforma não encontrada"
+            });
+        }
+
+        res.json({
+            mensagem: "Plataforma removida com sucesso"
+        });
+    } catch {
+        res.status(500).json({
+            erro: "Erro ao remover plataforma"
+        });
+    }
+});
+
 
 // --- Rotas de compras ---
 // Lista todas as compras com o nome do cliente
@@ -420,7 +554,104 @@ app.get("/api/compras", async (req, res) => {
     }
 });
 
-// Recupera uma compra pelo ID (incluíndo os jogos comprados)
+app.put("/api/compras/:id", async (req, res) => {
+    const connection = await pool.getConnection();
+
+    try {
+        const { id_cliente, jogos, data_compra } = req.body;
+        const idCompra = Number(req.params.id);
+
+        await connection.beginTransaction();
+
+        const [resultadoCompra] = await connection.query(`
+            UPDATE compras
+            SET
+                id_cliente = ?,
+                data_compra = ?
+            WHERE id = ?
+        `, [id_cliente, data_compra, idCompra]);
+
+        if (resultadoCompra.affectedRows === 0) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                erro: "Compra não encontrada"
+            });
+        }
+
+        await connection.query(`
+            DELETE FROM compras_jogos
+            WHERE id_compra = ?
+        `, [idCompra]);
+
+        for (const idJogo of jogos) {
+            await connection.query(`
+                INSERT INTO compras_jogos (
+                    id_compra,
+                    id_jogo
+                )
+                VALUES (?, ?)
+            `, [idCompra, idJogo]);
+        }
+
+        await connection.commit();
+
+        res.json({
+            mensagem: "Compra atualizada com sucesso"
+        });
+    } catch {
+        await connection.rollback();
+
+        res.status(500).json({
+            erro: "Erro ao atualizar compra"
+        });
+    } finally {
+        connection.release();
+    }
+});
+
+app.delete("/api/compras/:id", async (req, res) => {
+    const connection = await pool.getConnection();
+
+    try {
+        const idCompra = Number(req.params.id);
+
+        await connection.beginTransaction();
+
+        await connection.query(`
+            DELETE FROM compras_jogos
+            WHERE id_compra = ?
+        `, [idCompra]);
+
+        const [resultado] = await connection.query(
+            "DELETE FROM compras WHERE id = ?",
+            [idCompra]
+        );
+
+        if (resultado.affectedRows === 0) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                erro: "Compra não encontrada"
+            });
+        }
+
+        await connection.commit();
+
+        res.json({
+            mensagem: "Compra removida com sucesso"
+        });
+    } catch {
+        await connection.rollback();
+
+        res.status(500).json({
+            erro: "Erro ao remover compra"
+        });
+    } finally {
+        connection.release();
+    }
+});
+
 app.get("/api/compras/:id", async (req, res) => {
     try {
         const [compras] = await pool.query(`
