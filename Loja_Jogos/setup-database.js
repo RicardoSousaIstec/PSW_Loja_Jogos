@@ -1,9 +1,11 @@
+// Script de configuração/seed da base de dados
 const mysql = require('mysql2/promise');
 
 async function setupDatabase() {
     let connection;
 
     try {
+        // Abre ligação ao servidor MySQL (sem database selecionada)
         connection = await mysql.createConnection({
             host: 'localhost',
             user: 'root',
@@ -12,12 +14,14 @@ async function setupDatabase() {
 
         console.log('Conexão ao MySQL estabelecida com sucesso!');
 
+        // Cria a base de dados se não existir e passa a usá-la
         await connection.query(
             'CREATE DATABASE IF NOT EXISTS PSW_loja_jogos'
         );
 
         await connection.query('USE PSW_loja_jogos');
 
+        // Cria tabela de plataformas e adiciona valores iniciais se vazia
         await connection.query(`
             CREATE TABLE IF NOT EXISTS plataformas (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -38,6 +42,7 @@ async function setupDatabase() {
             `);
         }
 
+        // Cria tabela de categorias e adiciona valores iniciais se vazia
         await connection.query(`
             CREATE TABLE IF NOT EXISTS categorias (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -65,6 +70,7 @@ async function setupDatabase() {
             `);
         }
 
+        // Cria tabela de clientes e adiciona alguns registros iniciais
         await connection.query(`
             CREATE TABLE IF NOT EXISTS clientes (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -86,28 +92,42 @@ async function setupDatabase() {
             `);
         }
 
+        // Cria tabela de jogos com chaves estrangeiras para categoria e plataforma
         await connection.query(`
             CREATE TABLE IF NOT EXISTS jogos (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 nome VARCHAR(255) NOT NULL,
                 preco DECIMAL(10,2) NOT NULL,
                 data_lancamento DATE,
-                id_plataforma INT,
+                id_categoria INT NOT NULL,
+                id_plataforma INT NOT NULL,
+                FOREIGN KEY (id_categoria)
+                    REFERENCES categorias(id),
                 FOREIGN KEY (id_plataforma)
                     REFERENCES plataformas(id)
             )
         `);
 
-        await connection.query(`
-            CREATE TABLE IF NOT EXISTS jogos_categorias (
-                id_jogo INT,
-                id_categoria INT,
-                PRIMARY KEY (id_jogo, id_categoria),
-                FOREIGN KEY (id_jogo) REFERENCES jogos(id),
-                FOREIGN KEY (id_categoria) REFERENCES categorias(id)
-            )
-        `);
+        const [jogosRows] = await connection.query(
+            'SELECT COUNT(*) AS count FROM jogos'
+        );
 
+        if (jogosRows[0].count === 0) {
+            await connection.query(`
+                INSERT INTO jogos (
+                    nome,
+                    preco,
+                    data_lancamento,
+                    id_categoria,
+                    id_plataforma
+                ) VALUES
+                ('The Legend of Zelda: Breath of the Wild', 59.99, '2017-03-03', 2, 3),
+                ('God of War', 49.99, '2018-04-20', 1, 2),
+                ('Forza Horizon 6', 39.99, '2018-10-02', 5, 1)
+            `);
+        }
+
+        // Cria tabelas de compras e associação compras_jogos
         await connection.query(`
             CREATE TABLE IF NOT EXISTS compras (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -129,36 +149,6 @@ async function setupDatabase() {
                     REFERENCES jogos(id)
             )
         `);
-
-        const [jogosRows] = await connection.query(
-            'SELECT COUNT(*) AS count FROM jogos'
-        );
-
-        if (jogosRows[0].count === 0) {
-            await connection.query(`
-                INSERT INTO jogos (
-                    nome,
-                    preco,
-                    data_lancamento,
-                    id_plataforma
-                ) VALUES
-                ('The Legend of Zelda: Breath of the Wild', 59.99, '2017-03-03', 3),
-                ('God of War', 49.99, '2018-04-20', 2),
-                ('Forza Horizon 6', 39.99, '2018-10-02', 1)
-            `);
-
-            await connection.query(`
-                INSERT INTO jogos_categorias (
-                    id_jogo,
-                    id_categoria
-                ) VALUES
-                (1, 2),
-                (1, 3),
-                (2, 1),
-                (2, 2),
-                (3, 5)
-            `);
-        }
 
         const [comprasRows] = await connection.query(
             'SELECT COUNT(*) AS count FROM compras'
@@ -189,8 +179,8 @@ async function setupDatabase() {
         }
 
         console.log('Base de dados configurada com sucesso!');
-    } catch (erro) {
-        console.error('Erro ao conectar ao MySQL:', erro);
+    } catch (error) {
+        console.error('Erro ao configurar a base de dados:', error);
     } finally {
         if (connection) {
             await connection.end();
@@ -199,4 +189,5 @@ async function setupDatabase() {
     }
 }
 
+// Executa o script de configuração
 setupDatabase();
