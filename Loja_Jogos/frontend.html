@@ -267,9 +267,7 @@
             const categorias = await fetchJson('/categorias');
             if (categorias) {
                 fillTable('categorias-table', categorias.map(c => ({ id: c.id, nome: c.nome })), ['id', 'nome']);
-                fillSelect('jogo-plataforma', []);
-                fillSelect('jogo-update-plataforma', []);
-                // store categories only for display
+                
             }
         }
 
@@ -334,13 +332,25 @@
                 const option = document.createElement('option');
                 option.value = '';
                 option.textContent = 'Sem opções disponíveis';
+                option.title = 'Sem opções disponíveis';
                 select.appendChild(option);
                 return;
             }
+            if (!select.multiple) {
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Selecione uma opção';
+                placeholder.title = 'Selecione uma opção';
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                select.appendChild(placeholder);
+            }
             items.forEach(item => {
                 const option = document.createElement('option');
+                const label = item[labelKey] ?? '';
                 option.value = item[valueKey];
-                option.textContent = item[labelKey];
+                option.textContent = label;
+                option.title = label;
                 select.appendChild(option);
             });
         }

@@ -359,6 +359,7 @@ app.get("/api/categorias/:id", async (req, res) => {
     }
 });
 
+//adicionar categorias
 app.post("/api/categorias", async (req, res) => {
     try {
         const { nome } = req.body;
@@ -379,6 +380,7 @@ app.post("/api/categorias", async (req, res) => {
     }
 });
 
+//atualizar categorias
 app.put("/api/categorias/:id", async (req, res) => {
     try {
         const { nome } = req.body;
@@ -404,6 +406,8 @@ app.put("/api/categorias/:id", async (req, res) => {
     }
 });
 
+
+//apagar categorias
 app.delete("/api/categorias/:id", async (req, res) => {
     try {
         const [resultado] = await pool.query(
@@ -427,6 +431,8 @@ app.delete("/api/categorias/:id", async (req, res) => {
     }
 });
 
+// --- Rotas de plataformas ---
+// Endpoints para consultar, criar, atualizar e remover plataformas
 app.get("/api/plataformas", async (req, res) => {
     try {
         const [plataformas] = await pool.query(
@@ -463,6 +469,7 @@ app.get("/api/plataformas/:id", async (req, res) => {
     }
 });
 
+//Adicionar uma plataforma
 app.post("/api/plataformas", async (req, res) => {
     try {
         const { nome } = req.body;
@@ -483,6 +490,8 @@ app.post("/api/plataformas", async (req, res) => {
     }
 });
 
+
+//atualizar plataformas
 app.put("/api/plataformas/:id", async (req, res) => {
     try {
         const { nome } = req.body;
@@ -508,6 +517,8 @@ app.put("/api/plataformas/:id", async (req, res) => {
     }
 });
 
+
+//apagar plataformas
 app.delete("/api/plataformas/:id", async (req, res) => {
     try {
         const [resultado] = await pool.query(
@@ -554,6 +565,7 @@ app.get("/api/compras", async (req, res) => {
     }
 });
 
+//atualizar compras
 app.put("/api/compras/:id", async (req, res) => {
     const connection = await pool.getConnection();
 
@@ -610,6 +622,8 @@ app.put("/api/compras/:id", async (req, res) => {
     }
 });
 
+
+//apagar compras
 app.delete("/api/compras/:id", async (req, res) => {
     const connection = await pool.getConnection();
 
@@ -652,6 +666,8 @@ app.delete("/api/compras/:id", async (req, res) => {
     }
 });
 
+
+//listar compras por id
 app.get("/api/compras/:id", async (req, res) => {
     try {
         const [compras] = await pool.query(`
