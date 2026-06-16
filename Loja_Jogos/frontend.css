@@ -111,6 +111,18 @@ input:focus, select:focus, textarea:focus {
     outline: 1px solid #0e639c;
 }
 
+/* Tornar o ícone do seletor de data visível em temas escuros (WebKit) */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(2);
+    opacity: 1;
+}
+
+/* Suporte extra para botões internos no WebKit (caso existam) */
+input[type="date"]::-webkit-inner-spin-button,
+input[type="date"]::-webkit-clear-button {
+    filter: invert(1) brightness(2);
+}
+
 #response-output {
     width: 100%;
     min-height: 200px;
